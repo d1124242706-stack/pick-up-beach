@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDGs 不塑永續-淨灘</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: "Microsoft JhengHei", sans-serif;
+        }
+
+        /* 遊戲背景：海灘意象 */
+        #game-container {
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 40%, #F5DEB3 60%, #D2B48C 100%);
+            position: relative;
+        }
+
+        /* 頁首樣式 */
+        header {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none; /* 避免擋住點擊 */
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+            text-shadow: 1px 1px 2px white;
+        }
+
+        #score-board {
+            font-size: 24px;
+            font-weight: bold;
+            color: #e67e22;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-right: 40px;
+        }
+
+        /* 垃圾元件樣式 */
+        .trash {
+            position: absolute;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .trash:hover {
+            filter: brightness(1.2);
+            transform: scale(1.1) !important;
+        }
+
+        /* 成功視窗 */
+        #success-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            z-index: 100;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 18px;
+            cursor: pointer;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <header>
+        <h1>SDGs 不塑永續-淨灘</h1>
+        <div id="score-board">分數: <span id="score">0</span></div>
+    </header>
+
+    <div id="beach-area"></div>
+
+    <div id="success-modal">
+        <h2>任務成功！</h2>
+        <p>感謝您為地球盡一份心力。</p>
+        <button onclick="location.reload()">前往下一關</button>
+    </div>
+</div>
+
+<script>
+    const beachArea = document.getElementById('beach-area');
+    const scoreDisplay = document.getElementById('score');
+    const successModal = document.getElementById('success-modal');
+    
+    let score = 0;
+    let collectedCount = 0;
+    const totalTrash = 50;
+
+    // 垃圾種類定義：[名稱/圖示, 分數, 體積大小(px)]
+    const trashTypes = [
+        { icon: '🍼', score: 10, size: 40 }, // 保特瓶
+        { icon: '📦', score: 20, size: 60 }, // 紙類餐盒
+        { icon: '🛍️', score: 15, size: 50 }, // 塑膠袋
+        { icon: '🧊', score: 25, size: 70 }, // 保麗龍
+        { icon: '🥤', score: 10, size: 45 }, // 飲料杯
+        { icon: '🪵', score: 5, size: 55 }   // 漂流木/垃圾
+    ];
+
+    function initGame() {
+        for (let i = 0; i < totalTrash; i++) {
+            createTrash();
+        }
+    }
+
+    function createTrash() {
+        const type = trashTypes[Math.floor(Math.random() * trashTypes.length)];
+        const trash = document.createElement('div');
+        
+        trash.className = 'trash';
+        trash.innerHTML = type.icon;
+        
+        // 設定隨機位置 (下半部：50% - 90% 的高度)
+        const x = Math.random() * 90 + 5; // 避開邊緣
+        const y = Math.random() * 40 + 55; 
+        
+        // 設定隨機旋轉
+        const rotation = Math.floor(Math.random() * 360);
+        
+        trash.style.left = `${x}%`;
+        trash.style.top = `${y}%`;
+        trash.style.fontSize = `${type.size}px`;
+        trash.style.transform = `rotate(${rotation}deg)`;
+
+        // 點擊事件
+        trash.onclick = () => {
+            score += type.score;
+            collectedCount++;
+            scoreDisplay.innerText = score;
+            trash.style.display = 'none';
+            
+            checkWin();
+        };
+
+        beachArea.appendChild(trash);
+    }
+
+    function checkWin() {
+        if (collectedCount === totalTrash) {
+            successModal.style.display = 'block';
+        }
+    }
+
+    // 初始化
+    window.onload = initGame;
+</script>
+
+</body>
+</html>
